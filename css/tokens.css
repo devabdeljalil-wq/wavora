@@ -1,0 +1,74 @@
+/* WAVORA Design System Tokens & Themes */
+:root {
+  color-scheme: dark;
+
+  /* Surface hierarchy */
+  --bg: #05070b;
+  --bg-elevated: #0c1017;
+  --bg-panel: rgba(11, 16, 24, 0.88);
+  --glass: rgba(12, 16, 24, 0.78);
+  --glass-strong: rgba(11, 15, 22, 0.94);
+  --surface: rgba(255, 255, 255, 0.048);
+  --surface-hover: rgba(255, 255, 255, 0.085);
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Typography */
+  --text: #f5f2eb;
+  --text-2: #a7b0bf;
+  --text-3: #6c7686;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Accent (default: Signal Teal) */
+  --accent: #49dfc2;
+  --accent-rgb: 73, 223, 194;
+  --accent-soft: rgba(73, 223, 194, 0.14);
+  --accent-glow: rgba(73, 223, 194, 0.34);
+  --accent-ink: #071916;
+  --accent-2: #e6b86a;
+  --accent-2-soft: rgba(230, 184, 106, 0.14);
+  --danger: #f27474;
+
+  /* Safe areas & layout metrics */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --nav-h: 64px;
+  --player-h: 66px;
+  --sidebar-w: 224px;
+
+  /* Radii & Motion */
+  --radius-xl: 26px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Curated Themes */
+[data-theme="amber"] {
+  --accent: #f0b65e;
+  --accent-rgb: 240, 182, 94;
+  --accent-soft: rgba(240, 182, 94, 0.15);
+  --accent-glow: rgba(240, 182, 94, 0.34);
+  --accent-ink: #1e1304;
+}
+
+[data-theme="cyan"] {
+  --accent: #56ccf2;
+  --accent-rgb: 86, 204, 242;
+  --accent-soft: rgba(86, 204, 242, 0.15);
+  --accent-glow: rgba(86, 204, 242, 0.34);
+  --accent-ink: #051822;
+}
+
+[data-theme="coral"] {
+  --accent: #ff7a6b;
+  --accent-rgb: 255, 122, 107;
+  --accent-soft: rgba(255, 122, 107, 0.15);
+  --accent-glow: rgba(255, 122, 107, 0.34);
+  --accent-ink: #220906;
+}

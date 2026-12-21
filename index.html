@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06080d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Explore live radio stations from every country on an interactive 3D globe. Complete mobile-first world radio app.">
+  <title>WAVORA — World Radio App</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/views.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fast Launch Splash Screen -->
+  <div class="splash" id="splashScreen" aria-label="Loading WAVORA">
+    <div class="splash-core">
+      <div class="splash-ring"></div>
+      <div class="splash-ring"></div>
+      <div class="splash-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>
+          <path d="M7.8 16.2a6 6 0 0 1 0-8.4"/>
+          <path d="M16.2 7.8a6 6 0 0 1 0 8.4"/>
+          <path d="M4.6 19.4a10.5 10.5 0 0 1 0-14.8"/>
+          <path d="M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/>
+        </svg>
+      </div>
+    </div>
+    <div class="splash-word">WAVORA</div>
+    <div class="splash-sub">Radio without borders</div>
+    <div class="splash-track"><div class="splash-bar"></div></div>
+  </div>
+
+  <div class="offline-pill" id="offlinePill" role="status">No internet connection</div>
+  <div class="sky-bg" aria-hidden="true"></div>
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar Navigation Rail -->
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="sidebar-brand" href="#globe" data-nav="globe">
+        <span class="brand-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            <path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/>
+            <path d="M4.6 19.4a10.5 10.5 0 0 1 0-14.8"/><path d="M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">WAVORA</span>
+          <span class="brand-sub">World Radio</span>
+        </span>
+      </a>
+      <nav class="sidebar-nav">
+        <button class="side-link is-active" data-nav="globe" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>Globe</span>
+        </button>
+        <button class="side-link" data-nav="discover" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Discover</span>
+        </button>
+        <button class="side-link" data-nav="pulse" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Live Pulse</span>
+        </button>
+        <button class="side-link" data-nav="library" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5 21.5 5 23.5 9 21.5 12.5 19 16.5 12 21 12 21Z"/></svg>
+          <span>Library</span>
+          <span class="side-count" id="sideSavedCount">0</span>
+        </button>
+        <button class="side-link" data-nav="settings" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Floating Top Bar -->
+    <header class="topbar">
+      <a class="brand-pill" href="#globe" data-nav="globe" aria-label="WAVORA Home">
+        <span class="brand-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            <path d="M7.8 16.2a6 6 0 0 1 0-8.4"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4"/>
+          </svg>
+        </span>
+        <span class="brand-name">WAVORA</span>
+      </a>
+      <div class="top-actions">
+        <div class="status-chip"><span class="live-dot"></span><span id="topStatusText">LIVE WORLD</span></div>
+        <button class="icon-circle" id="openCountryModalBtn" type="button" aria-label="Search countries">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-circle is-active" id="rotateToggleBtn" type="button" aria-label="Toggle globe rotation">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Multi-View Container -->
+    <main class="views-container">
+      <!-- VIEW 1: 3D GLOBE -->
+      <section class="view is-active" data-view="globe" aria-label="3D World Globe">
+        <div class="globe-stage" id="globeStage">
+          <div class="globe-overlay-top">
+            <span id="hudCoords">31.8° N · 7.1° W</span>
+            <span>•</span>
+            <span>Tap a country</span>
+          </div>
+          <canvas id="globeCanvas"></canvas>
+          <div class="globe-fallback" id="globeFallback"><div class="loader-ring"></div><span>Loading the globe…</span></div>
+          <div class="quick-strip" id="quickStrip"></div>
+        </div>
+
+        <aside class="sheet" id="sheet">
+          <div class="sheet-handle-area" id="sheetHandle" role="button" tabindex="0" aria-label="Resize panel"><div class="sheet-grip"></div></div>
+          <div class="sheet-header" id="sheetHeader">
+            <div class="dest-row">
+              <div class="dest-left" id="destHeaderTap" role="button" tabindex="0">
+                <div class="dest-flag" id="countryFlag">🌐</div>
+                <div class="dest-info">
+                  <div class="dest-eyebrow" id="stationCount">Explore the globe</div>
+                  <h1 class="dest-name" id="countryName">Choose a country</h1>
+                </div>
+              </div>
+              <button class="btn-ghost" id="switchCountryBtn" type="button" style="height:34px;padding:0 12px;border-radius:999px;">Jump</button>
+            </div>
+            <div class="facts-collapse" id="factsCollapse"><div><div class="facts-row" id="countryFacts"><span class="fact-pill">Select any country</span></div></div></div>
+          </div>
+
+          <div class="sheet-controls">
+            <div class="tabs-bar">
+              <button class="tab-btn is-active" data-globe-tab="explore" type="button">Stations</button>
+              <button class="tab-btn" data-globe-tab="saved" type="button">Saved <span class="tab-count" id="savedCount">0</span></button>
+              <button class="tab-btn" data-globe-tab="recent" type="button">Recent</button>
+            </div>
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="stationSearch" type="search" placeholder="Search stations or genres…" autocomplete="off">
+              <button class="search-clear" id="searchClear" type="button" aria-label="Clear search">×</button>
+            </div>
+            <div class="genre-strip" id="genreStrip"></div>
+          </div>
+
+          <div class="station-scroll" id="stationList"></div>
+        </aside>
+      </section>
+
+      <!-- VIEW 2: DISCOVER -->
+      <section class="view" data-view="discover" aria-label="Discover Radio">
+        <div class="view-scroll">
+          <div class="page-head">
+            <div class="page-kicker">Curated Frequencies</div>
+            <h1 class="page-title">Discover</h1>
+            <p class="page-sub">Moods, trending broadcasts, and regions worldwide.</p>
+          </div>
+
+          <div class="hero-banner">
+            <span class="hero-banner-tag"><span class="live-dot"></span> Spotlight</span>
+            <h2 id="heroTitle">Global Live Broadcast</h2>
+            <p id="heroDesc">Tap to jump straight into today's most listened live radio station across the planet.</p>
+            <button class="btn-primary" id="heroPlayBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <span>Listen Live</span>
+            </button>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head"><h2 class="section-title">Browse by Mood</h2></div>
+            <div class="mood-grid" id="moodGrid"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head"><h2 class="section-title">Jump by Region</h2></div>
+            <div class="region-row" id="regionRow"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title" id="discoverListTitle">Trending Worldwide</h2>
+              <button class="btn-ghost" id="clearMoodBtn" type="button" style="display:none;height:32px;padding:0 11px;">Reset</button>
+            </div>
+            <div id="trendingList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LIVE PULSE -->
+      <section class="view" data-view="pulse" aria-label="Live Pulse">
+        <div class="view-scroll">
+          <div class="page-head">
+            <div class="page-kicker">Right Now On Earth</div>
+            <h1 class="page-title">Live Pulse</h1>
+            <p class="page-sub">Live local times and broadcasts by city and language.</p>
+          </div>
+
+          <div class="section-block" style="margin-top:8px;">
+            <div class="section-head"><h2 class="section-title">Radio Capitals</h2></div>
+            <div class="city-grid" id="cityGrid"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head"><h2 class="section-title">Listen by Language</h2></div>
+            <div class="lang-grid" id="langGrid"></div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head"><h2 class="section-title" id="pulseListTitle">Select a language above</h2></div>
+            <div id="pulseList"><div class="empty-box"><strong>Pick a language</strong><p>Explore live broadcasts in Arabic, French, English, Japanese, and more.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: LIBRARY -->
+      <section class="view" data-view="library" aria-label="Your Library">
+        <div class="view-scroll">
+          <div class="page-head">
+            <div class="page-kicker">Personal Dial</div>
+            <h1 class="page-title">Library</h1>
+            <p class="page-sub">Your saved favorites, recent plays, and custom stream URLs.</p>
+          </div>
+
+          <div class="tabs-bar" style="margin-bottom:14px;">
+            <button class="tab-btn is-active" data-lib-tab="saved" type="button">Saved <span class="tab-count" id="libSavedCount">0</span></button>
+            <button class="tab-btn" data-lib-tab="recent" type="button">Recent</button>
+            <button class="tab-btn" data-lib-tab="custom" type="button">Custom</button>
+          </div>
+
+          <div class="search-box" style="margin-bottom:14px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="librarySearch" type="search" placeholder="Filter your library…">
+          </div>
+
+          <div class="add-custom-card" id="customFormCard" style="display:none;">
+            <strong style="font-size:15px;">Add Custom Stream URL</strong>
+            <form id="customStationForm" class="form-grid">
+              <input class="field-input" id="customName" type="text" placeholder="Station name" required>
+              <input class="field-input" id="customUrl" type="url" placeholder="https://stream-url/radio.mp3" required>
+              <input class="field-input" id="customCountry" type="text" placeholder="Country (optional)">
+              <input class="field-input" id="customGenre" type="text" placeholder="Genre (optional)">
+              <button class="btn-primary" type="submit" style="grid-column:1 / -1;">Add & Play Stream</button>
+            </form>
+          </div>
+
+          <div id="libraryList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SETTINGS -->
+      <section class="view" data-view="settings" aria-label="Settings">
+        <div class="view-scroll">
+          <div class="page-head">
+            <div class="page-kicker">Preferences</div>
+            <h1 class="page-title">Settings</h1>
+            <p class="page-sub">Customize appearance, 3D globe visuals, audio, and storage.</p>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-label"><strong>Accent Theme</strong><span>Updates UI & 3D globe beacon</span></div>
+              <div class="theme-swatches" id="themeSwatches"></div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-label"><strong>Auto-rotate Globe</strong><span>Gentle continuous orbit</span></div>
+              <button class="toggle-switch is-on" id="toggleRotate" type="button" aria-label="Toggle auto-rotate"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label"><strong>Atmosphere Halo</strong><span>Fresnel glow around Earth</span></div>
+              <button class="toggle-switch is-on" id="toggleAtmo" type="button" aria-label="Toggle atmosphere"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label"><strong>Deep-space Stars</strong><span>Ambient starfield particles</span></div>
+              <button class="toggle-switch is-on" id="toggleStars" type="button" aria-label="Toggle starfield"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label"><strong>Sleep Timer</strong><span>Stop audio automatically</span></div>
+              <select class="field-input" id="defaultSleepSelect" style="width:120px;height:36px;font-size:13px;">
+                <option value="0">Off</option>
+                <option value="15">15 min</option>
+                <option value="30">30 min</option>
+                <option value="60">60 min</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-label"><strong>Export Favorites</strong><span>Download JSON backup</span></div>
+              <button class="btn-ghost" id="exportFavsBtn" type="button">Export</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label"><strong>Clear Station Cache</strong><span>Force fresh API fetch</span></div>
+              <button class="btn-ghost" id="clearCacheBtn" type="button">Clear</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label"><strong>Clear Recent History</strong><span>Remove played list</span></div>
+              <button class="btn-ghost" id="clearRecentBtn" type="button">Clear</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label"><strong>Reset App Data</strong><span>Clear all saved settings</span></div>
+              <button class="btn-ghost" id="resetAppBtn" type="button" style="color:var(--danger);border-color:rgba(242,116,116,0.35);">Reset</button>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-label"><strong>WAVORA v3.0</strong><span>Multi-view PWA · Three.js · Radio-Browser</span></div>
+              <span class="fact-pill" style="font-family:var(--font-mono);">⌘K Search</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Mini Player -->
+    <footer class="mini-player" id="miniPlayer" aria-label="Now playing controls">
+      <div class="mini-tap" id="openNowPlaying" role="button" tabindex="0">
+        <div class="mini-art" id="miniArt">♫</div>
+        <div class="mini-copy">
+          <div class="mini-title" id="miniTitle">Nothing playing</div>
+          <div class="mini-sub" id="miniSub">Tap a station to tune in</div>
+        </div>
+      </div>
+      <div class="mini-controls">
+        <button class="mini-icon-btn" id="miniFavBtn" type="button" aria-label="Save station">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5 21.5 5 23.5 9 21.5 12.5 19 16.5 12 21 12 21Z"/></svg>
+        </button>
+        <button class="mini-play-btn" id="miniPlayBtn" type="button" aria-label="Play or pause">
+          <svg id="miniPlayIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </button>
+        <button class="mini-icon-btn" id="miniNextBtn" type="button" aria-label="Next station">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm9.5-12v12H18V6h-2.5z"/></svg>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="App navigation">
+      <button class="nav-item is-active" data-nav="globe" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/></svg>
+        <span>Globe</span>
+      </button>
+      <button class="nav-item" data-nav="discover" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>Discover</span>
+      </button>
+      <button class="nav-item" data-nav="pulse" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Pulse</span>
+      </button>
+      <button class="nav-item" data-nav="library" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5 21.5 5 23.5 9 21.5 12.5 19 16.5 12 21 12 21Z"/></svg>
+        <span class="nav-badge" id="navSavedBadge">0</span>
+        <span>Library</span>
+      </button>
+      <button class="nav-item" data-nav="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- Full-Screen Now Playing Sheet -->
+    <section class="now-playing" id="nowPlaying" aria-label="Full screen player">
+      <div class="np-top">
+        <button class="icon-circle" id="closeNowPlaying" type="button" aria-label="Minimize">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="np-top-label">NOW PLAYING</div>
+        <button class="icon-circle" id="npShareBtn" type="button" aria-label="Share">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+        </button>
+      </div>
+      <div class="np-center">
+        <div class="np-orb-wrap"><div class="np-ring"></div><div class="np-ring"></div><div class="np-ring"></div><div class="np-disc" id="npDisc">♫</div></div>
+        <div class="np-visualizer" id="npVisualizer"></div>
+        <div class="np-meta">
+          <h2 class="np-title" id="npTitle">Select a station</h2>
+          <div class="np-country" id="npCountry">Worldwide Live Radio</div>
+          <div class="np-badges" id="npBadges"></div>
+        </div>
+      </div>
+      <div class="np-controls-area">
+        <div class="np-transport">
+          <button class="np-btn" id="npShuffleBtn" type="button" aria-label="Shuffle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          </button>
+          <button class="np-btn" id="npPrevBtn" type="button" aria-label="Previous">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 18l-8.5-6L18 6v12zM8.5 6v12H6V6h2.5z"/></svg>
+          </button>
+          <button class="np-play-main" id="npPlayBtn" type="button" aria-label="Play or pause">
+            <svg id="npPlayIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <button class="np-btn" id="npNextBtn" type="button" aria-label="Next">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm9.5-12v12H18V6h-2.5z"/></svg>
+          </button>
+          <button class="np-btn" id="npFavBtn" type="button" aria-label="Favorite">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.5-9.5-8.5C.5 9 2.5 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5 21.5 5 23.5 9 21.5 12.5 19 16.5 12 21 12 21Z"/></svg>
+          </button>
+        </div>
+        <div class="np-volume">
+          <button id="muteBtn" type="button" aria-label="Mute"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/></svg></button>
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.9">
+          <span id="volumeLabel" style="font-family:var(--font-mono);font-size:11px;min-width:34px;text-align:right;">90%</span>
+        </div>
+        <div class="np-tools">
+          <button class="np-tool-btn" id="sleepTimerBtn" type="button">Sleep</button>
+          <button class="np-tool-btn" id="flyToStationBtn" type="button">Show on Globe</button>
+          <button class="np-tool-btn" id="npBackToListBtn" type="button">Browse</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Country Picker Modal -->
+    <div class="modal-backdrop" id="countryModal">
+      <div class="modal-card" role="dialog" aria-modal="true">
+        <div class="modal-head">
+          <h2>Jump to a country</h2>
+          <button class="icon-circle" id="closeCountryModal" type="button" style="width:34px;height:34px;">×</button>
+        </div>
+        <div class="modal-actions">
+          <div class="search-box" style="flex:1;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="countrySearchInput" type="search" placeholder="Search 200+ countries…">
+          </div>
+          <button class="btn-primary" id="surpriseBtn" type="button" style="height:42px;padding:0 14px;">Surprise</button>
+        </div>
+        <div class="country-results" id="countryResults"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <audio id="audio" preload="none" crossorigin="anonymous"></audio>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
