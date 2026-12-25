@@ -212,30 +212,39 @@ function switchGlobeTab(tab) {
    BOTTOM SHEET DRAG PHYSICS
    ======================== */
 const SNAP_PERCENTS = { peek: 72, half: 44, full: 0 };
+
+function openSheet(snap = 'half') {
+  const sheet = $('#sheet');
+  sheet?.classList.add('is-open');
+  setSheetSnap(snap);
+}
+
+function closeSheet() {
+  const sheet = $('#sheet');
+  const stage = $('#globeStage');
+  sheet?.classList.remove('is-open', 'is-peek', 'is-full');
+  $('#factsCollapse')?.classList.remove('is-open');
+  if (window.innerWidth < 960 && stage) stage.style.height = '100dvh';
+}
+
 function setSheetSnap(snap) {
   const sheet = $('#sheet');
   const stage = $('#globeStage');
-  const strip = $('#quickStrip');
   state.sheetSnap = snap;
   sheet.classList.toggle('is-peek', snap === 'peek');
   sheet.classList.toggle('is-full', snap === 'full');
   if (snap !== 'full') $('#factsCollapse')?.classList.remove('is-open');
   if (window.innerWidth >= 960) return;
 
-  sheet.style.setProperty('--sheet-y', `${SNAP_PERCENTS[snap] ?? 44}%`);
-  if (snap === 'peek') {
-    stage.style.height = '72dvh';
-    strip.style.opacity = '1';
-    strip.style.pointerEvents = 'auto';
-  } else if (snap === 'half') {
-    stage.style.height = '47dvh';
-    strip.style.opacity = '1';
-    strip.style.pointerEvents = 'auto';
-  } else {
-    stage.style.height = '32dvh';
-    strip.style.opacity = '0';
-    strip.style.pointerEvents = 'none';
+  if (!sheet.classList.contains('is-open')) {
+    stage.style.height = '100dvh';
+    return;
   }
+
+  sheet.style.setProperty('--sheet-y', `${SNAP_PERCENTS[snap] ?? 44}%`);
+  if (snap === 'peek') stage.style.height = '72dvh';
+  else if (snap === 'half') stage.style.height = '47dvh';
+  else stage.style.height = '32dvh';
 }
 
 function initSheetDrag() {
@@ -473,7 +482,7 @@ function boot() {
 
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeNP(); closeCountryModal(); }
+    if (e.key === 'Escape') { closeNP(); closeCountryModal(); closeSheet(); }
     else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCountryModal(); }
     else if (e.key === ' ' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) { e.preventDefault(); togglePlayPause(); }
   });
@@ -503,7 +512,7 @@ function boot() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Load world GeoJSON borders
+  // Load world GeoJSON borders (keep sheet HIDDEN on launch for pure full-screen map)
   fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
     .then((r) => { if (!r.ok) throw new Error('GeoJSON failed'); return r.json(); })
     .then((data) => {
@@ -512,8 +521,8 @@ function boot() {
       const fb = $('#globeFallback');
       if (fb) fb.style.display = 'none';
       const morocco = state.countries.find((f) => nameOf(f).toLowerCase() === 'morocco' || isoOf(f) === 'MA');
-      if (morocco) selectCountry(morocco);
-      else if (state.countries[0]) selectCountry(state.countries[0]);
+      if (morocco) selectCountry(morocco, false);
+      else if (state.countries[0]) selectCountry(state.countries[0], false);
     })
     .catch(() => {
       const fb = $('#globeFallback');

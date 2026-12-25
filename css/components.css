@@ -441,11 +441,17 @@
   backdrop-filter: blur(26px);
   -webkit-backdrop-filter: blur(26px);
   box-shadow: 0 14px 38px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: border-color 0.2s;
+  transition: transform 0.36s var(--ease-spring), opacity 0.28s ease, border-color 0.2s;
+  transform: translateY(calc(100% + 120px));
+  opacity: 0;
+  pointer-events: none;
   overflow: hidden;
 }
 
 .mini-player.has-stream {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
   border-color: rgba(var(--accent-rgb), 0.34);
 }
 
