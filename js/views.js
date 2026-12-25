@@ -3,7 +3,7 @@ import { MOODS, REGIONS, LIVE_CITIES, LANGUAGES, THEMES, STORAGE_KEYS } from './
 import { state, saveJSON, clearSessionCache, stationId } from './state.js';
 import { fetchTrendingStations, fetchStationsByTag, fetchStationsByLanguage } from './api.js';
 import { playStation, toggleFavorite, updateSavedBadges, setSleepTimer } from './audio.js';
-import { setGlobeAutoRotate, setGlobeAtmosphere, setGlobeStars, syncGlobeAccent } from './globe.js';
+import { setGlobeAutoRotate, setGlobeAtmosphere, setGlobeStars, setGlobeLabels, setGlobeClouds, syncGlobeAccent } from './globe.js';
 import { $, $$, flagOf, showToast, vibrate, renderSkeleton, buildStationRow, applyTheme } from './ui.js';
 
 let navigateToCountryCode = () => {};
@@ -237,11 +237,15 @@ function updateCityClocks() {
   if (document.hidden || state.route !== 'pulse') return;
   $$('.city-time[data-tz]').forEach((el) => {
     try {
-      el.textContent = new Intl.DateTimeFormat('en-GB', {
+      const now = new Date();
+      const timeStr = new Intl.DateTimeFormat('en-GB', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: el.dataset.tz
-      }).format(new Date());
+      }).format(now);
+      const hour = Number(timeStr.split(':')[0]);
+      const icon = (hour >= 6 && hour < 19) ? '☀' : '☾';
+      el.innerHTML = `${timeStr}<span class="city-daynight" aria-hidden="true">${icon}</span>`;
     } catch {
       el.textContent = 'LIVE';
     }
@@ -295,6 +299,8 @@ export function renderSettingsView() {
   $('#toggleRotate')?.classList.toggle('is-on', Boolean(state.settings.autoRotate));
   $('#toggleAtmo')?.classList.toggle('is-on', Boolean(state.settings.atmosphere));
   $('#toggleStars')?.classList.toggle('is-on', Boolean(state.settings.stars));
+  $('#toggleLabels')?.classList.toggle('is-on', Boolean(state.settings.labels ?? true));
+  $('#toggleClouds')?.classList.toggle('is-on', Boolean(state.settings.clouds ?? true));
   const defSleep = $('#defaultSleepSelect');
   if (defSleep) defSleep.value = String(state.settings.defaultSleep || 0);
 }
@@ -321,6 +327,22 @@ export function bindSettingsActions() {
     state.settings.stars = !state.settings.stars;
     e.currentTarget.classList.toggle('is-on', state.settings.stars);
     setGlobeStars(state.settings.stars);
+    saveJSON(STORAGE_KEYS.settings, state.settings);
+    vibrate(8);
+  });
+
+  $('#toggleLabels')?.addEventListener('click', (e) => {
+    state.settings.labels = !(state.settings.labels ?? true);
+    e.currentTarget.classList.toggle('is-on', state.settings.labels);
+    setGlobeLabels(state.settings.labels);
+    saveJSON(STORAGE_KEYS.settings, state.settings);
+    vibrate(8);
+  });
+
+  $('#toggleClouds')?.addEventListener('click', (e) => {
+    state.settings.clouds = !(state.settings.clouds ?? true);
+    e.currentTarget.classList.toggle('is-on', state.settings.clouds);
+    setGlobeClouds(state.settings.clouds);
     saveJSON(STORAGE_KEYS.settings, state.settings);
     vibrate(8);
   });

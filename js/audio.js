@@ -216,6 +216,7 @@ export function updatePlayIcons() {
   if (miniIcon) miniIcon.innerHTML = markup;
   if (npIcon) npIcon.innerHTML = markup;
   $('#nowPlaying')?.classList.toggle('is-playing', state.isPlaying);
+  $('#miniPlayer')?.classList.toggle('is-playing', state.isPlaying);
   const topStatus = $('#topStatusText');
   if (topStatus) topStatus.textContent = state.isPlaying ? 'ON AIR' : 'LIVE WORLD';
 }

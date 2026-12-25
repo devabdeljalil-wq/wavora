@@ -78,6 +78,8 @@ export const DEFAULT_SETTINGS = {
   autoRotate: true,
   atmosphere: true,
   stars: true,
+  labels: true,
+  clouds: true,
   defaultVolume: 0.9,
   defaultSleep: 0
 };

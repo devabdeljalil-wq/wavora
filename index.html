@@ -122,9 +122,10 @@
           <div class="globe-overlay-top">
             <span id="hudCoords">31.8° N · 7.1° W</span>
             <span>•</span>
-            <span>Tap a country</span>
+            <span>Zoom for names</span>
           </div>
           <canvas id="globeCanvas"></canvas>
+          <div class="globe-labels" id="globeLabels" aria-label="Country labels"></div>
           <div class="globe-fallback" id="globeFallback"><div class="loader-ring"></div><span>Loading the globe…</span></div>
           <div class="quick-strip" id="quickStrip"></div>
         </div>
@@ -293,6 +294,14 @@
               <button class="toggle-switch is-on" id="toggleStars" type="button" aria-label="Toggle starfield"></button>
             </div>
             <div class="settings-row">
+              <div class="settings-label"><strong>Country Names</strong><span>Show names dynamically on zoom</span></div>
+              <button class="toggle-switch is-on" id="toggleLabels" type="button" aria-label="Toggle country labels"></button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label"><strong>Cloud Veil</strong><span>Soft drifting atmospheric clouds</span></div>
+              <button class="toggle-switch is-on" id="toggleClouds" type="button" aria-label="Toggle cloud layer"></button>
+            </div>
+            <div class="settings-row">
               <div class="settings-label"><strong>Sleep Timer</strong><span>Stop audio automatically</span></div>
               <select class="field-input" id="defaultSleepSelect" style="width:120px;height:36px;font-size:13px;">
                 <option value="0">Off</option>
@@ -324,7 +333,7 @@
 
           <div class="settings-group">
             <div class="settings-row">
-              <div class="settings-label"><strong>WAVORA v3.0</strong><span>Multi-view PWA · Three.js · Radio-Browser</span></div>
+              <div class="settings-label"><strong>WAVORA v4.0</strong><span>Realistic 3D Globe · Zoom Labels · PWA</span></div>
               <span class="fact-pill" style="font-family:var(--font-mono);">⌘K Search</span>
             </div>
           </div>
